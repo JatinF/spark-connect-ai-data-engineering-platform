@@ -1,0 +1,11 @@
+# Proposed. Docker is not installed on the build host. Spark Connect server is not started.
+services:
+  connect-api:
+    build: .
+    ports:
+      - "8773:8773"
+    profiles: ["local-api"]
+  spark-connect:
+    image: apache/spark:4.0.0
+    profiles: ["spark-not-run"]
+    command: ["echo", "not-started-on-this-host"]

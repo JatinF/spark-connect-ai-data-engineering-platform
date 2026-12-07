@@ -1,0 +1,141 @@
+{
+  "notice": "SYNTHETIC_CONNECT_NOT_A_SPARK_CLUSTER",
+  "version": "0.1.0",
+  "checksum": "27d1407a946458f77668d24aae2e9600baa7f7a7a34100c2175ff488608dbb7b",
+  "duration_ms": 30.5015,
+  "query_n": 3,
+  "query_engine": "pandas_plan_engine_not_spark_connect",
+  "gold_regions": [
+    {
+      "region": "apac",
+      "amount_cents": 2077061
+    },
+    {
+      "region": "eu",
+      "amount_cents": 2087139
+    },
+    {
+      "region": "na",
+      "amount_cents": 2082600
+    }
+  ],
+  "silver_orders": 800,
+  "dropped_dirty": 1,
+  "quality": {
+    "notice": "SYNTHETIC_CONNECT_NOT_A_SPARK_CLUSTER",
+    "assistant": "heuristic_not_llm",
+    "n_orders": 801,
+    "dirty_rows": 1,
+    "refund_rate": 0.3333,
+    "rewrite": "Filter amount_cents > 0 and non-empty region before gold aggregates.",
+    "partition_hint": "event_date has low cardinality in this fixture; do not claim a pruning win."
+  },
+  "spark_connect": {
+    "notice": "SYNTHETIC_CONNECT_NOT_A_SPARK_CLUSTER",
+    "status": "not-run",
+    "reason": "Java and a Spark Connect server are absent. No mock SparkSession is returned.",
+    "endpoint": "sc://127.0.0.1:15002",
+    "transport": "grpc_not_opened"
+  },
+  "connectors": [
+    {
+      "id": "pg-synth",
+      "kind": "postgres_fixture",
+      "status": "local_rows",
+      "n": 801
+    },
+    {
+      "id": "files-synth",
+      "kind": "csv_json_parquet",
+      "status": "in_memory",
+      "n": 1600
+    },
+    {
+      "id": "rest-synth",
+      "kind": "local_rest",
+      "status": "fastapi",
+      "n": 1
+    },
+    {
+      "id": "sap-hana-synth",
+      "kind": "simulated_not_hana",
+      "status": "fixture",
+      "n": 20
+    },
+    {
+      "id": "sap-s4-synth",
+      "kind": "simulated_erp_extract",
+      "status": "fixture",
+      "n": 20
+    },
+    {
+      "id": "salesforce-synth",
+      "kind": "synthetic_rest",
+      "status": "fixture",
+      "n": 20
+    },
+    {
+      "id": "kafka-synth",
+      "kind": "kafka",
+      "status": "not-run",
+      "n": 0
+    },
+    {
+      "id": "debezium-synth",
+      "kind": "debezium",
+      "status": "not-run",
+      "n": 0
+    }
+  ],
+  "cdc": {
+    "notice": "SYNTHETIC_CONNECT_NOT_A_SPARK_CLUSTER",
+    "engine": "idempotent_cdc_not_debezium",
+    "rows": 801,
+    "applied": 801,
+    "duplicate_replays_ignored": 10,
+    "lost_committed": 0
+  },
+  "finops": {
+    "notice": "SYNTHETIC_CONNECT_NOT_A_SPARK_CLUSTER",
+    "kind": "illustrative_assumption_not_invoice",
+    "data_gb": 1.0,
+    "compute_usd": 16.0,
+    "storage_usd": 0.023,
+    "egress_usd": 0.009,
+    "combined_usd": 16.032,
+    "usd_per_gb": 16.032,
+    "measured_duration_ms": null,
+    "measured_bytes": null
+  },
+  "analyst_cannot_run": true,
+  "approver_ran": "ran",
+  "unapproved_purge_blocked": true,
+  "approved_purge": "approved_not_executed_on_shared_storage",
+  "gates": {
+    "spark-connect-grpc": "not-run",
+    "pyspark": "not-run",
+    "delta-lake": "not-run",
+    "kafka": "not-run",
+    "docker-local": "not-run",
+    "credentials_sent": "false",
+    "hardware": {
+      "os": "Windows-11-10.0.26300-SP0",
+      "python": "3.12.10",
+      "cpu": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+      "java": "absent",
+      "spark_submit": "absent",
+      "spark_connect_endpoint": "sc://127.0.0.1:15002",
+      "cuda": false,
+      "nvidia_smi": "absent",
+      "docker": "absent",
+      "disk_free_bytes": 417936203776
+    },
+    "blocker": "Java absent; spark-submit absent; Spark Connect server not started"
+  },
+  "dataset_profile": "small",
+  "planned_records": 9660000,
+  "generated_records": 2401,
+  "price": null,
+  "tokens": 0,
+  "release": "NO-GO"
+}

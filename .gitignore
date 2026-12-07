@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+var/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+benchmarks/spark_connect.json
