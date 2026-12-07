@@ -1,0 +1,8 @@
+{
+  "python": "3.12.16",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+  "java_home": "/opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64",
+  "spark_home": "/home/runner/work/_temp/spark-4.0.0-bin-hadoop3-connect",
+  "spark_connect_url": "sc://127.0.0.1:15002",
+  "notice": "SYNTHETIC_CONNECT_NOT_A_SPARK_CLUSTER"
+}

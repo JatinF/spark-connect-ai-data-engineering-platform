@@ -2,7 +2,7 @@
 
 Genuine Spark Connect means a JVM server process and a separate Python client using `SparkSession.builder.remote("sc://...")`.
 
-The Windows build host has no JDK. This lab records Spark Connect on the GitHub Actions Ubuntu runner (Temurin 17, Spark 4.0.0 `spark-4.0.0-bin-hadoop3-connect`).
+The Windows build host has no JDK. Spark Connect executed on GitHub Actions run `47766123593` (Temurin 17.0.21.1, Spark 4.0.0 `spark-4.0.0-bin-hadoop3-connect`, `pyspark.sql.connect.session`, 1,000,000 rows, 4251.6645 ms).
 
 ```bash
 export SPARK_HOME=.../spark-4.0.0-bin-hadoop3-connect

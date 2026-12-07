@@ -6,9 +6,11 @@ SAP-targeted flagship: enterprise replication engine using a Spark Connect-shape
 
 Published tree: [https://github.com/JatinF/spark-connect-ai-data-engineering-platform](https://github.com/JatinF/spark-connect-ai-data-engineering-platform)
 
-Java and `spark-submit` are absent on this host. Apache Spark Connect gRPC is **not-run**. The Python client **never** falls back to `local[*]`. The local engine is pandas over unresolved JSON plans.
+Windows has no JDK. Spark Connect **ran** on GitHub Actions Ubuntu 24.04: Temurin 17, Spark 4.0.0 `spark-4.0.0-bin-hadoop3-connect`, independent `pyspark[connect]==4.0.0` client, `sc://127.0.0.1:15002`. The client does **not** use `local[*]` or pandas.
 
-Pinned docs pair: **Spark 4.0.x** and **Delta Lake 4.0.x**. Those packages are not installed here.
+Server `--master local[2]` is a local Spark runtime behind the Connect protocol. It is not a multi-node cluster.
+
+Pinned pair: **Spark 4.0.0** and **Delta Lake 4.0.x**. Delta Connect is still not-run.
 
 ## Architecture
 
@@ -78,8 +80,8 @@ Python 3.12.10. Pytest **7 passed**. Go control-plane tests **ok**. Experiments 
 | Gold regions | na / eu / apac |
 | CDC duplicate replays ignored | 10 |
 | Lost committed changes | 0 |
-| Spark Connect on this Windows host | not-run (no JDK). Client refuses `local[*]` |
-| Spark Connect on GitHub Actions | Workflow `spark-connect-integration.yml` (Temurin 17, Spark 4.0.0). Numbers land in `reports/` only after that job succeeds |
+| Spark Connect Windows host | not-run (no JDK) |
+| Spark Connect GitHub Actions | **ran** run `47766123593`: `pyspark.sql.connect.session`, 1e6 rows, sum(id) matched, 4251.6645 ms |
 | Go lease | analyst forbidden, approver leased |
 | Unapproved purge | blocked |
 | FinOps | illustrative $16 compute + $0.023 storage + $0.009 egress on 1 GB / 1 h |
@@ -87,9 +89,9 @@ Python 3.12.10. Pytest **7 passed**. Go control-plane tests **ok**. Experiments 
 
 ## Module status
 
-| Module | This host |
+| Module | Evidence |
 | --- | --- |
-| Spark Connect client/server | Client gate implemented; gRPC not-run |
+| Spark Connect client/server | **Level 2 on Actions**: JVM `SparkConnectServer` on 15002, remote PySpark, 1M rows. See [reports/real_spark_connect.json](reports/real_spark_connect.json) |
 | Heterogeneous connectors | File/REST/synthetic SAP fixtures |
 | CDC | Synthetic LSN replay; Debezium not-run |
 | Go control plane | Implemented and tested |
@@ -104,7 +106,9 @@ Python 3.12.10. Pytest **7 passed**. Go control-plane tests **ok**. Experiments 
 
 ## Honesty limits
 
-- No Java, Docker, Kafka, Debezium, Delta, HANA, or Spark Connect server.
+- Windows: no JDK, no local Spark Connect server.
+- Actions: Spark Connect **did** run (run `47766123593`). Spark UI HTML was not captured in that run. Pytest in that run failed until pytest was added to the workflow.
+- Docker, Kafka, Debezium, Delta Connect, HANA, and multi-node Spark remain not-run.
 - SAP HANA and S/4 extracts are `simulated_not_hana`.
 - 300 planned qualification tests are a plan, not a passing count.
 

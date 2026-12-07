@@ -37,7 +37,7 @@ jobs:
           tar -xzf "$TGZ" -C "$RUNNER_TEMP"
           echo "SPARK_HOME=$RUNNER_TEMP/${SPARK_DIST}" >> "$GITHUB_ENV"
       - name: Install PySpark Connect client
-        run: python -m pip install "pyspark[connect]==4.0.0"
+        run: python -m pip install "pyspark[connect]==4.0.0" pytest
       - name: Start Spark Connect server
         run: |
           export JAVA_HOME
@@ -60,11 +60,11 @@ jobs:
           exit 1
       - name: Remote DataFrame benchmark
         run: python spark/connect-client/real_spark_connect.py
-      - name: Integration pytest
-        run: python -m pytest tests/test_real_spark_connect.py -m spark_connect
       - name: Capture Spark UI html
         run: |
           curl -fsS "http://127.0.0.1:4040" -o reports/spark_ui.html || echo "Spark UI not captured" > reports/spark_ui.html
+      - name: Integration pytest
+        run: python -m pytest tests/test_real_spark_connect.py -m spark_connect
       - name: Copy extra server logs
         if: always()
         run: |

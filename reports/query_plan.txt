@@ -1,0 +1,26 @@
+== Parsed Logical Plan ==
+'Aggregate ['region], ['region, 'count(*) AS n#5, 'sum('amount) AS total#6]
++- 'Project [unresolvedstarwithcolumns(amount, '`*`('id, 2), Some(List({})))]
+   +- 'Project [unresolvedstarwithcolumns(region, '`%`('id, 10), Some(List({})))]
+      +- Range (0, 1000000, step=1, splits=Some(8))
+
+== Analyzed Logical Plan ==
+region: bigint, n: bigint, total: bigint
+Aggregate [region#7L], [region#7L, count(1) AS n#5L, sum(amount#8L) AS total#6L]
++- Project [id#1L, region#7L, (id#1L * cast(2 as bigint)) AS amount#8L]
+   +- Project [id#1L, (id#1L % cast(10 as bigint)) AS region#7L]
+      +- Range (0, 1000000, step=1, splits=Some(8))
+
+== Optimized Logical Plan ==
+Aggregate [region#7L], [region#7L, count(1) AS n#5L, sum(amount#8L) AS total#6L]
++- Project [(id#1L % 10) AS region#7L, (id#1L * 2) AS amount#8L]
+   +- Range (0, 1000000, step=1, splits=Some(8))
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[region#7L], functions=[count(1), sum(amount#8L)], output=[region#7L, n#5L, total#6L])
+   +- Exchange hashpartitioning(region#7L, 200), ENSURE_REQUIREMENTS, [plan_id=15]
+      +- HashAggregate(keys=[region#7L], functions=[partial_count(1), partial_sum(amount#8L)], output=[region#7L, count#13L, sum#14L])
+         +- Project [(id#1L % 10) AS region#7L, (id#1L * 2) AS amount#8L]
+            +- Range (0, 1000000, step=1, splits=8)
+
