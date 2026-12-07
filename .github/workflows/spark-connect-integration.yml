@@ -1,0 +1,78 @@
+name: spark-connect-integration
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  connect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SPARK_VERSION: "4.0.0"
+      SPARK_DIST: spark-4.0.0-bin-hadoop3-connect
+      SPARK_CONNECT_URL: sc://127.0.0.1:15002
+      SPARK_CONNECT_ROWS: "1000000"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cache Spark dist
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/spark-dist
+          key: ${{ env.SPARK_DIST }}
+      - name: Fetch Spark 4.0.0 Connect distribution
+        run: |
+          mkdir -p "$RUNNER_TEMP/spark-dist"
+          TGZ="$RUNNER_TEMP/spark-dist/${SPARK_DIST}.tgz"
+          if [ ! -f "$TGZ" ]; then
+            curl -L --retry 5 -o "$TGZ" "https://archive.apache.org/dist/spark/spark-${SPARK_VERSION}/${SPARK_DIST}.tgz"
+          fi
+          tar -xzf "$TGZ" -C "$RUNNER_TEMP"
+          echo "SPARK_HOME=$RUNNER_TEMP/${SPARK_DIST}" >> "$GITHUB_ENV"
+      - name: Install PySpark Connect client
+        run: python -m pip install "pyspark[connect]==4.0.0"
+      - name: Start Spark Connect server
+        run: |
+          export JAVA_HOME
+          mkdir -p reports
+          SPARK_NO_DAEMONIZE=1 nohup "$SPARK_HOME/sbin/start-connect-server.sh" --wait \
+            --master "local[2]" \
+            --conf spark.connect.grpc.binding.address=127.0.0.1 \
+            --conf spark.connect.grpc.binding.port=15002 \
+            > reports/spark_server.log 2>&1 &
+          echo $! > /tmp/spark-connect.pid
+          for i in $(seq 1 90); do
+            if python -c "import socket; s=socket.create_connection(('127.0.0.1',15002),2); s.close()"; then
+              echo "connect port open"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "server failed to bind 15002"
+          cat reports/spark_server.log || true
+          exit 1
+      - name: Remote DataFrame benchmark
+        run: python spark/connect-client/real_spark_connect.py
+      - name: Integration pytest
+        run: python -m pytest tests/test_real_spark_connect.py -m spark_connect
+      - name: Capture Spark UI html
+        run: |
+          curl -fsS "http://127.0.0.1:4040" -o reports/spark_ui.html || echo "Spark UI not captured" > reports/spark_ui.html
+      - name: Copy extra server logs
+        if: always()
+        run: |
+          mkdir -p reports
+          if [ -d "$SPARK_HOME/logs" ]; then cp -r "$SPARK_HOME/logs" reports/spark_home_logs || true; fi
+          java -version > reports/java_version.txt 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spark-connect-evidence
+          path: reports/

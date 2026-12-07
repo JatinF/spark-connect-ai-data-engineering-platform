@@ -31,6 +31,7 @@ connect_lab = ["py.typed"]
 testpaths = ["tests"]
 addopts = "-q"
 pythonpath = ["src"]
+markers = ["spark_connect: requires a live SPARK_CONNECT_URL"]
 
 [tool.ruff]
 line-length = 120

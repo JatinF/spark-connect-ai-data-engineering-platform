@@ -9,3 +9,4 @@ var/
 dist/
 build/
 benchmarks/spark_connect.json
+# Keep committed reports/*.json after a real CI run. Do not ignore reports/.

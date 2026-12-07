@@ -78,7 +78,8 @@ Python 3.12.10. Pytest **7 passed**. Go control-plane tests **ok**. Experiments 
 | Gold regions | na / eu / apac |
 | CDC duplicate replays ignored | 10 |
 | Lost committed changes | 0 |
-| Spark Connect | not-run, no `local[*]` |
+| Spark Connect on this Windows host | not-run (no JDK). Client refuses `local[*]` |
+| Spark Connect on GitHub Actions | Workflow `spark-connect-integration.yml` (Temurin 17, Spark 4.0.0). Numbers land in `reports/` only after that job succeeds |
 | Go lease | analyst forbidden, approver leased |
 | Unapproved purge | blocked |
 | FinOps | illustrative $16 compute + $0.023 storage + $0.009 egress on 1 GB / 1 h |
