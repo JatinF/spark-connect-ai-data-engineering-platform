@@ -36,8 +36,8 @@ jobs:
           fi
           tar -xzf "$TGZ" -C "$RUNNER_TEMP"
           echo "SPARK_HOME=$RUNNER_TEMP/${SPARK_DIST}" >> "$GITHUB_ENV"
-      - name: Install PySpark Connect client
-        run: python -m pip install "pyspark[connect]==4.0.0" pytest
+      - name: Install project and PySpark Connect client
+        run: python -m pip install -e ".[dev]" "pyspark[connect]==4.0.0"
       - name: Start Spark Connect server
         run: |
           export JAVA_HOME
