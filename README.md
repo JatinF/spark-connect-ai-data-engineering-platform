@@ -14,47 +14,7 @@ Pinned pair: **Spark 4.0.0** and **Delta Lake 4.0.x**. Delta Connect is still no
 
 ## Architecture
 
-```mermaid
----
-config:
-  look: handDrawn
-  theme: neutral
----
-flowchart TB
-  analystNode[Analyst]
-  approverNode[Human approver]
-  apiNode[Python FastAPI 8773]
-  goNode[Go control plane 8780]
-
-  subgraph localBand[LOCAL measured]
-    clientNode[Thin DataFrame client]
-    planNode[Unresolved JSON plans]
-    engineNode[Pandas plan engine]
-    cdcNode[Idempotent CDC replay]
-    bronzeNode[Bronze]
-    silverNode[Silver]
-    goldNode[Gold]
-    leaseNode[Go job lease]
-  end
-
-  subgraph sparkBand[Spark Connect not-run]
-    grpcNode[gRPC Spark Connect]
-    jvmNode[Spark 4.0 server]
-    deltaNode[Delta Connect 4.0]
-    debeziumNode[Debezium Kafka]
-    hanaNode[SAP HANA]
-  end
-
-  analystNode --> apiNode
-  analystNode --> goNode
-  approverNode --> apiNode
-  approverNode --> goNode
-  apiNode --> clientNode --> planNode --> engineNode
-  engineNode --> bronzeNode --> silverNode --> goldNode
-  apiNode --> cdcNode
-  goNode --> leaseNode
-  sparkBand -.->|Java absent never local star| clientNode
-```
+![Replication engine: analyst and approver, the Python API and Go control plane, the locally measured thin client, CDC and lakehouse path, Spark Connect run on GitHub Actions, and the external systems it would connect to.](docs/diagrams/sketch-architecture.svg)
 
 ## Quick start
 
@@ -81,7 +41,7 @@ Python 3.12.10. Pytest **7 passed**. Go control-plane tests **ok**. Experiments 
 | CDC duplicate replays ignored | 10 |
 | Lost committed changes | 0 |
 | Spark Connect Windows host | not-run (no JDK) |
-| Spark Connect GitHub Actions | **ran** run `47766123593`: `pyspark.sql.connect.session`, 1e6 rows, sum(id) matched, 4251.6645 ms |
+| Spark Connect GitHub Actions | **ran** run `47766123593`: `pyspark.sql.connect.session`, 1e6 rows, sum(id) matched, 4251.6645 ms (the committed `reports/real_spark_connect.json`). Run `48241125324` on `c9bed21` passed end to end: 1e6 rows, sum(id) matched, 6212.2048 ms, and `tests/test_real_spark_connect.py` 1 passed against the live server |
 | Go lease | analyst forbidden, approver leased |
 | Unapproved purge | blocked |
 | FinOps | illustrative $16 compute + $0.023 storage + $0.009 egress on 1 GB / 1 h |
